@@ -161,7 +161,7 @@ class ProductController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.products.index')
+            ->route('home')
             ->with('success', 'Product created successfully.');
     }
 
@@ -430,29 +430,42 @@ class ProductController extends Controller
 
 
 
-    public function homepage(Request $request)
+  public function homepage(Request $request)
 {
     $tab = $request->input('tab', 'popular'); // default tab
 
-    // Decide query logic based on selected tab
+    // Tabs (yahan se hi labels frontend me jayenge)
+    $tabs = [
+        'popular'    => '✨ Trending Now',
+        'new'        => '🆕 Just Arrived',
+        'bestseller' => '🔥 Best Sellers',
+        'offers'     => '💸 Special Offers',
+        'coming'     => '⏳ Coming Soon',
+    ];
+
+    // Query logic based on tab
     switch ($tab) {
         case 'new':
             $products = Product::where('status', 'active')
-                ->latest()
+                ->orderByDesc('published_at')
                 ->take(6)
                 ->get();
             break;
 
         case 'bestseller':
+            // agar "sold_count" column available ho to use karo
             $products = Product::where('status', 'active')
-                ->orderByDesc('stock') // placeholder logic, replace with real "sold_count"
+                ->orderByDesc('stock') // TODO: replace with ->orderByDesc('sold_count')
                 ->take(6)
                 ->get();
             break;
 
         case 'offers':
+            // Sabse ziada discount % wale products
             $products = Product::where('status', 'active')
                 ->whereNotNull('compare_price')
+                ->whereColumn('compare_price', '>', 'price') // only valid offers
+                ->orderByRaw('((CAST(compare_price AS SIGNED) - CAST(price AS SIGNED)) / CAST(compare_price AS SIGNED)) DESC')
                 ->take(6)
                 ->get();
             break;
@@ -479,16 +492,10 @@ class ProductController extends Controller
         ->take(3)
         ->get();
 
-    $tabs = [
-        'popular' => 'Popular',
-        'new' => 'New Arrivals',
-        'bestseller' => 'Best Sellers',
-        'offers' => 'Special Offers',
-        'coming' => 'Coming Soon',
-    ];
-
     return view('frontend.home', compact('products', 'explore', 'tabs', 'tab'));
 }
+
+
 public function collection(Request $request)
 {
     $query = Product::where('status', 'active');
@@ -533,6 +540,16 @@ public function brand()
      
 
     return view('frontend.brand');
+}
+ 
+
+// app/Http/Controllers/ProductController.php
+public function category($slug)
+{
+    // yahan slug = "women" ayega
+    $products = \App\Models\Product::where('category', $slug)->get();
+
+    return view('frontend.category', compact('products', 'slug'));
 }
 
 

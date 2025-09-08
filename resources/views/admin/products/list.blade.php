@@ -58,7 +58,7 @@
             <option value="">All Categories</option>
             <option value="Unstitched" @selected(request('category')==='Unstitched')>Unstitched</option>
             <option value="Ready to Wear" @selected(request('category')==='Ready to Wear')>Ready to Wear</option>
-            <option value="Womens" @selected(request('category')==='Womens')>Womens</option>
+            <option value="Womens" @selected(request('category')==='Women')>Womens</option>
           </select>
 
           @if(($view ?? '') === 'trash')

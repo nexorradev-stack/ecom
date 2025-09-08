@@ -74,8 +74,8 @@
   <div class="container inner">
     <div class="reveal">Currency : PKR</div>
     <div class="reveal">
-      <a href="{{ route('auth') }}">Register</a>
-      <a href="{{ route('auth') }}">Sign In</a>
+      <a href="{{ route('signup') }}">Register</a>
+      <a href="{{ route('login') }}">Sign In</a>
       <span class="cart-pill">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4m10 0a2 2 0 1 0 .001 4.001A2 2 0 0 0 17 18M7.2 6l.31 2H21l-2 7H8.5l-.2-1H18l1-3H7.3l-.8-5H3V4h3.2l1 2Z"/></svg>
         empty <span class="caret">v</span>
@@ -227,7 +227,7 @@
       </div>
       <div class="f-col reveal">
         <h4>YOUR ACCOUNT</h4>
-        <a href="{{ route('auth') }}">Sign in</a>
+        <a href="{{ route('login') }}">Sign in</a>
         <a href="#">View cart</a>
         <a href="#">Track an order</a>
         <a href="#">Update information</a>

@@ -160,25 +160,31 @@
       <a class="spring-cta" href="{{ route('collection') }}">All collection</a>
     </div>
 
-    <div class="spring-grid stagger">
+    <div class="product-grid stagger">
       @foreach($springProducts as $product)
-        <a href="{{ route('products.show', $product->id) }}" class="spring-card" style="text-decoration:none; color:inherit;">
-          <h3 style="margin:8px 0;font-size:14px;font-weight:600;color:#333;">{{ $product->name }}</h3>
-          <img class="ph" loading="lazy"
+        <a href="{{ route('products.show', $product->id) }}" class="card">
+          <img loading="lazy"
                alt="{{ $product->name ?? 'Product' }}"
                src="{{ $product->img_main ? asset('storage/'.$product->img_main) : asset('assets/img/placeholder.png') }}">
-          <div class="spring-meta">
-            <span>{{ $product->category ?? ($product->embroidery_type ?? 'Embroidered') }}</span>
+          
+          <h3>{{ $product->name }}</h3>
+          
+          <div class="meta">
             <span class="price">PKR {{ number_format($product->price ?? 0) }}</span>
+            @if(!empty($product->compare_price))
+              <span class="compare">PKR {{ number_format($product->compare_price) }}</span>
+            @endif
           </div>
-          <div class="spring-meta" style="justify-content:flex-start;color:#9a98a0">
-            {{ $product->pieces ?? '2' }} Piece
+
+          <div class="meta pieces">
+            {{ $product->pieces ?? '2' }} pcs
           </div>
         </a>
       @endforeach
     </div>
   </div>
 </section>
+
 
 <!-- ===== Launch Banner ===== -->
 <section class="promo-sec">
@@ -198,7 +204,9 @@
 <section class="collection-sec">
   <div class="wrap">
     <h2 class="collection-head reveal">From Our Collection</h2>
-    <p class="collection-sub reveal">Timeless hand embroidery meets modern design in every thoughtfully crafted piece of our collection.</p>
+    <p class="collection-sub reveal">
+      Timeless hand embroidery meets modern design in every thoughtfully crafted piece of our collection.
+    </p>
 
     <div class="filter-row reveal">
       <button>Winter</button>
@@ -208,29 +216,37 @@
 
     <div class="collection-grid stagger">
       @foreach($collectionProducts->take(8) as $product)
-        <a href="{{ route('products.show', $product->id) }}" class="card" style="text-decoration:none; color:inherit;">
-          <img class="ph" loading="lazy"
+        <a href="{{ route('products.show', $product->id) }}" class="card">
+          <img loading="lazy"
                alt="{{ $product->name }}"
                src="{{ $product->img_main ? asset('storage/'.$product->img_main) : asset('assets/img/placeholder.png') }}">
-          <div class="meta">
-            <div class="row">
-              <span>{{ $product->display_line ?? 'Embroidered' }}</span>
-              <span>PKR {{ number_format($product->price ?? 0) }}</span>
+
+          <div class="card-body">
+            <h3 class="product-name">{{ $product->display_line ?? $product->name }}</h3>
+
+            <div class="meta">
+              <span class="price">PKR {{ number_format($product->price ?? 0) }}</span>
+              @if(!empty($product->compare_price))
+                <span class="compare">PKR {{ number_format($product->compare_price) }}</span>
+              @endif
             </div>
-            <div>{{ $product->pieces ?? '2' }} Piece</div>
+
+            <div class="meta pieces">
+              {{ $product->pieces ?? '2' }} pcs
+            </div>
           </div>
         </a>
       @endforeach
 
       @for($i = $collectionProducts->count(); $i < 8; $i++)
         <div class="card">
-          <img class="ph" loading="lazy" alt="Coming soon" src="{{ asset('assets/img/placeholder.png') }}">
-          <div class="meta">
-            <div class="row">
-              <span>Coming Soon</span>
-              <span>PKR —</span>
+          <img loading="lazy" alt="Coming soon" src="{{ asset('assets/img/placeholder.png') }}">
+          <div class="card-body">
+            <h3 class="product-name">Coming Soon</h3>
+            <div class="meta">
+              <span class="price">PKR —</span>
             </div>
-            <div>—</div>
+            <div class="meta pieces">—</div>
           </div>
         </div>
       @endfor

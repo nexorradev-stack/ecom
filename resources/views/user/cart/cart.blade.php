@@ -13,7 +13,7 @@
     @if ($cartItems->isEmpty())
       <div class="empty">
         <p>Your cart is empty.</p>
-        <a href="{{ route('admin.products.index') }}" class="btn lift">Continue Shopping</a>
+        <a href="{{ route('index') }}" class="btn lift">Continue Shopping</a>
       </div>
     @else
       <div class="cart-table">
@@ -70,7 +70,7 @@
           <span id="grand-total">PKR {{ number_format($grand) }}</span>
         </div>
         <div class="checkout-actions" style="margin-top:15px;">
-          <a href="{{ route('admin.products.index') }}" class="btn lift">← Continue Shopping</a>
+          <a href="{{ route('index') }}" class="btn lift">← Continue Shopping</a>
           <a href="{{ route('checkout.index') }}" class="btn cart lift">Proceed to Checkout</a>
         </div>
       </div>
@@ -194,7 +194,7 @@
         section.innerHTML = `
           <div class="empty">
             <p>Your cart is empty.</p>
-            <a href="{{ route('admin.products.index') }}" class="btn lift">Continue Shopping</a>
+            <a href="{{ route('index') }}" class="btn lift">Continue Shopping</a>
           </div>`;
       }
       if (window.updateCartCount) window.updateCartCount(data.cartCount ?? 0);

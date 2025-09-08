@@ -40,11 +40,9 @@
                         role="img" aria-label="Product image"></div>
 
                     <div class="thumbs">
-                        {{-- Main as first thumb --}}
                         <button class="thumb lift" type="button" aria-label="View main" aria-current="true"
                             style="background-image:url('{{ $main }}')" data-src="{{ $main }}"></button>
 
-                        {{-- Gallery thumbs --}}
                         @foreach ($gallery as $idx => $path)
                             @php $src = asset('storage/'.$path); @endphp
                             <button class="thumb lift" type="button" aria-label="View variant {{ $idx + 1 }}"
@@ -80,40 +78,45 @@
                         </span>
                     </div>
 
-                    {{-- Options --}}
-                    <div class="opt-row reveal">
-                        @php $sizes = is_array($product->sizes) ? $product->sizes : []; @endphp
-                        <select id="size" aria-label="Select size" {{ empty($sizes) ? 'disabled' : '' }}>
-                            <option value="">SIZE</option>
-                            @foreach ($sizes as $s)
-                                <option value="{{ $s }}">{{ $s }}</option>
-                            @endforeach
-                        </select>
-
-                        {{-- Quantity stepper --}}
-                        <div class="qty-stepper" role="group" aria-label="Quantity">
-                            <button type="button" class="qty-dec" aria-label="Decrease quantity">−</button>
-                            <input id="qty" class="qty-input" type="number" inputmode="numeric" value="1"
-                                min="1" max="99" aria-live="polite" aria-label="Quantity">
-                            <button type="button" class="qty-inc" aria-label="Increase quantity">+</button>
-                        </div>
-                    </div>
-
-                    {{-- Add to Cart --}}
+                    {{-- ✅ Options: size + qty (only users, not admins) --}}
                     @auth
-                        @php
-                            $inCart = auth()->user()->cartItems()->where('product_id', $product->id)->exists();
-                        @endphp
+                        @if (auth()->user()->role !== 'admin')
+                            <div class="opt-row reveal">
+                                @php $sizes = is_array($product->sizes) ? $product->sizes : []; @endphp
+                                <select id="size" aria-label="Select size" {{ empty($sizes) ? 'disabled' : '' }}>
+                                    <option value="">SIZE</option>
+                                    @foreach ($sizes as $s)
+                                        <option value="{{ $s }}">{{ $s }}</option>
+                                    @endforeach
+                                </select>
 
-                        @if ($inCart)
-                            <button class="btn cart lift reveal added" disabled>
-                                ✓ Added to Cart
-                            </button>
-                        @else
-                            <button class="btn cart lift reveal add-to-cart" data-url="{{ route('cart.add') }}"
-                                data-id="{{ $product->id }}">
-                                Add To Cart
-                            </button>
+                                <div class="qty-stepper" role="group" aria-label="Quantity">
+                                    <button type="button" class="qty-dec" aria-label="Decrease quantity">−</button>
+                                    <input id="qty" class="qty-input" type="number" inputmode="numeric" value="1"
+                                        min="1" max="99" aria-live="polite" aria-label="Quantity">
+                                    <button type="button" class="qty-inc" aria-label="Increase quantity">+</button>
+                                </div>
+                            </div>
+                        @endif
+                    @endauth
+
+                    {{-- ✅ Add to Cart --}}
+                    @auth
+                        @if (auth()->user()->role !== 'admin')
+                            @php
+                                $inCart = auth()->user()->cartItems()->where('product_id', $product->id)->exists();
+                            @endphp
+
+                            @if ($inCart)
+                                <button class="btn cart lift reveal added" disabled>
+                                    ✓ Added to Cart
+                                </button>
+                            @else
+                                <button class="btn cart lift reveal add-to-cart" data-url="{{ route('cart.add') }}"
+                                    data-id="{{ $product->id }}">
+                                    Add To Cart
+                                </button>
+                            @endif
                         @endif
                     @else
                         <a href="{{ route('auth', ['show' => 'login']) }}" class="btn cart lift reveal">
@@ -121,15 +124,18 @@
                         </a>
                     @endauth
 
-                    {{-- Wishlist --}}
+                    {{-- ✅ Wishlist --}}
                     @auth
-                        @php
-                            $isWished = auth()->user()->wishlistProducts->contains($product->id);
-                        @endphp
-                        <button class="btn wish lift reveal wishlist-toggle {{ $isWished ? 'on' : 'off' }}"
-                            data-url="{{ route('wishlist.toggle', $product) }}">
-                            {{ $isWished ? '♥ In Wishlist' : '♡ Add To Wishlist' }}
-                        </button>
+                        @if (auth()->user()->role !== 'admin')
+                            @php
+                                $isWished = auth()->user()->wishlistProducts->contains($product->id);
+                            @endphp
+
+                            <button class="btn wish lift reveal wishlist-toggle {{ $isWished ? 'on' : 'off' }}"
+                                data-url="{{ route('wishlist.toggle', $product) }}">
+                                {{ $isWished ? '♥ In Wishlist' : '♡ Add To Wishlist' }}
+                            </button>
+                        @endif
                     @else
                         <a href="{{ route('auth', ['show' => 'login']) }}" class="btn wish lift reveal">
                             Sign in to Wishlist
@@ -172,7 +178,6 @@
                             </div>
                         @endif
                     </div>
-
                 </div>
             </div>
         </div>
@@ -180,15 +185,33 @@
 @endsection
 
 @push('scripts')
-    {{-- Keep your shared page JS (gallery/reveal/etc.) --}}
     <script src="{{ asset('assets/js/viewpage.js') }}"></script>
 
-    {{-- Page-specific JS (qty + wishlist + cart). Uses capture-phase to avoid double-binding with viewpage.js --}}
+    {{-- Gallery thumbs --}}
+    <script>
+        (function() {
+            const main = document.getElementById('mainImg');
+            const thumbs = document.querySelectorAll('.thumbs .thumb');
+            if (main && thumbs.length) {
+                thumbs.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const src = this.dataset.src;
+                        if (!src) return;
+                        main.style.backgroundImage = `url('${src}')`;
+                        thumbs.forEach(b => b.removeAttribute('aria-current'));
+                        this.setAttribute('aria-current', 'true');
+                    }, {capture: true});
+                });
+            }
+        })();
+    </script>
+
+    {{-- Page-specific JS (qty + wishlist + cart) --}}
     <script>
         (function() {
             const CSRF = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
-            // ===== Quantity Stepper (capture-phase, stops other handlers) =====
+            // ===== Quantity Stepper =====
             const qtyInput = document.getElementById('qty');
             const incBtn = document.querySelector('.qty-inc');
             const decBtn = document.querySelector('.qty-dec');
@@ -203,26 +226,15 @@
 
             if (qtyInput && incBtn && decBtn && !qtyInput.dataset.bound) {
                 qtyInput.dataset.bound = '1';
-
-                incBtn.addEventListener('click', function(e) {
+                incBtn.addEventListener('click', e => {
                     e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
                     qtyInput.value = clampQty((parseInt(qtyInput.value, 10) || 1) + 1);
-                }, {
-                    capture: true
-                });
-
-                decBtn.addEventListener('click', function(e) {
+                }, {capture: true});
+                decBtn.addEventListener('click', e => {
                     e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
                     qtyInput.value = clampQty((parseInt(qtyInput.value, 10) || 1) - 1);
-                }, {
-                    capture: true
-                });
-
-                qtyInput.addEventListener('input', function() {
+                }, {capture: true});
+                qtyInput.addEventListener('input', () => {
                     qtyInput.value = clampQty(qtyInput.value);
                 });
             }
@@ -250,42 +262,39 @@
                 setWishBtnState(btn, !wasOn);
 
                 try {
-                      const res = await fetch(url, {
-                          method: 'POST',
-                          headers: {
-                              'X-CSRF-TOKEN': CSRF,
-                              'X-Requested-With': 'XMLHttpRequest',
-                              'Accept': 'application/json'
-                          }
-                      });
-                      const data = await res.json();
-                      if (!res.ok || !data.ok) throw new Error();
-                      setWishBtnState(btn, data.state === 'added');
-                      setWishCount(data.count);
-                  } catch (err) {
-                      setWishBtnState(btn, wasOn);
-                      alert('Could not update wishlist. Please try again.');
-                  } finally {
-                      btn.disabled = false;
-                  }
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': CSRF,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) throw new Error();
+                    setWishBtnState(btn, data.state === 'added');
+                    setWishCount(data.count);
+                } catch (err) {
+                    setWishBtnState(btn, wasOn);
+                    alert('Could not update wishlist. Please try again.');
+                } finally {
+                    btn.disabled = false;
+                }
             });
 
-            // ===== Add to Cart (AJAX) =====
+            // ===== Add to Cart =====
             document.addEventListener('click', async (e) => {
                 const btn = e.target.closest('.add-to-cart');
                 if (!btn) return;
 
                 e.preventDefault();
-
                 const url = btn.dataset.url;
                 const productId = btn.dataset.id;
                 const qtyEl = document.getElementById('qty');
                 const sizeEl = document.getElementById('size');
-
                 const qty = clampQty(qtyEl ? qtyEl.value : 1);
                 const size = sizeEl ? (sizeEl.value || '').trim() : '';
 
-                // If sizes exist and none selected, block
                 if (sizeEl && sizeEl.options.length > 1 && !size) {
                     alert('Please select a size.');
                     return;
@@ -303,24 +312,18 @@
                             'Accept': 'application/json',
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                            product_id: productId,
-                            qty: qty,
-                            size: size || null
-                        })
+                        body: JSON.stringify({ product_id: productId, qty: qty, size: size || null })
                     });
 
                     const data = await res.json().catch(() => ({}));
-                    if (!res.ok || !data.success) {
-                        throw new Error(data.message || 'Request failed');
-                    }
+                    if (!res.ok || !data.success) throw new Error(data.message || 'Request failed');
 
                     const cartEl = document.getElementById('cartCount');
                     if (cartEl && typeof data.count === 'number') cartEl.textContent = data.count;
 
                     btn.textContent = '✓ Added';
                     btn.classList.add('added');
-                    btn.disabled = true; // lock after add
+                    btn.disabled = true;
                 } catch (err) {
                     alert('Could not add to cart. Try again.');
                     btn.textContent = orig;

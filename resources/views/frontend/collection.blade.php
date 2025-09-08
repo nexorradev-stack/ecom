@@ -2,23 +2,18 @@
 
 @section('title', 'Collection')
 
-{{-- Page-specific CSS --}}
 @push('head')
     <link rel="stylesheet" href="{{ asset('assets/css/collection.css') }}">
 @endpush
 
-
 @section('hero')
-
     <div class="wrap">
         <h2 class="hx reveal"><span class="b">THE</span> BRAND</h2>
         <p class="sub reveal">“FROM NEEDLE TO NEED—MADE FOR YOU.”</p>
     </div>
-
 @endsection
 
 @section('content')
-
 <!-- collection -->
 <section class="collection">
     <div class="container pad-inline">
@@ -42,18 +37,22 @@
         </div>
 
         <!-- Product Grid -->
-        <div class="grid-prod">
+        <div class="product-grid grid-prod">
             @forelse($products as $product)
-                <a href="{{ route('products.show', $product->id) }}" class="prod-card">
+                <a href="{{ route('products.show', $product->id) }}" class="card prod-card">
                     <div class="prod-img lift reveal" aria-hidden="true">
                         <img loading="lazy"
                              alt="{{ $product->name }}"
                              src="{{ $product->img_main ? asset('storage/' . $product->img_main) : 'https://via.placeholder.com/400x500?text=No+Image' }}">
                     </div>
 
+                    <h3 class="name">{{ $product->name }}</h3>
+
                     <div class="meta">
-                        <span class="name">{{ $product->name }}</span>
                         <span class="price">PKR {{ number_format($product->price) }}</span>
+                        @if(!empty($product->compare_price))
+                            <span class="compare">PKR {{ number_format($product->compare_price) }}</span>
+                        @endif
                     </div>
 
                     <div class="sub">
@@ -90,15 +89,8 @@
         </div>
     </div>
 </section>
-
-
-
-
-
-
 @endsection
 
-{{-- Page-specific JS --}}
 @push('scripts')
     <script src="{{ asset('assets/js/collection.js') }}"></script>
 @endpush

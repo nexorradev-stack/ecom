@@ -16,7 +16,7 @@ class WishlistController extends Controller
             ->latest('wishlists.created_at')
             ->paginate(12);
 
-        return view('frontend.wishlist.index', compact('items'));
+        return view('user.wishlist.index', compact('items'));
     }
 
     public function store(Request $request, Product $product)

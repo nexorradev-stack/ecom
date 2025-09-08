@@ -24,7 +24,7 @@ class CheckoutController extends Controller
         $shipping = 250;
         $total    = $subtotal + $shipping;
 
-        return view('frontend.checkout', compact('cartItems', 'subtotal', 'shipping', 'total'));
+        return view('user.checkout.checkout', compact('cartItems', 'subtotal', 'shipping', 'total'));
     }
 
     public function store(Request $request)

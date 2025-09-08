@@ -10,7 +10,7 @@ class Authenticate extends Middleware
     {
         if (! $request->expectsJson()) {
             // Always redirect guests to your custom auth page
-            return route('auth');
+            return route('login');
         }
 
         return null;

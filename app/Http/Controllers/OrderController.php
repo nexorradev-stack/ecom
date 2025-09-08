@@ -15,7 +15,7 @@ class OrderController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('frontend.orders.index', compact('orders'));
+        return view('user.orders.index', compact('orders'));
     }
  
     public function show(Order $order)
@@ -25,7 +25,7 @@ class OrderController extends Controller
             abort(403, 'Unauthorized access');
         }
 
-        return view('frontend.orders.show', compact('order'));
+        return view('user.orders.show', compact('order'));
     }
 
     

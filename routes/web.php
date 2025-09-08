@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
@@ -13,19 +14,48 @@ Route::get('/', [ProductController::class, 'homepage'])->name('home');
 Route::get('/collection', [ProductController::class, 'collection'])->name('collection');
 Route::get('/index', [ProductController::class, 'showcase'])->name('index');
 Route::get('/brand', [ProductController::class, 'brand'])->name('brand');
-Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/show/products/{product}', [ProductController::class, 'show'])->name('products.show');
 
-// ---------------- Auth ----------------
-Route::get('/auth', [AuthController::class, 'showAuth'])->name('auth');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-Route::get('/login', fn () => redirect()->route('auth'))->name('login');
+// Category wise products
+Route::get('/category/{slug}', [ProductController::class, 'category'])->name('category');
+
+Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+// ---------------- Auth (guest-only) ----------------
+Route::middleware('guest')->group(function () {
+    Route::get('/login',    [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login',   [AuthController::class, 'login'])->name('login.post');
+
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('signup');
+    Route::post('/register',[AuthController::class, 'register'])->name('register.post');
+ 
+
+Route::get('/password/forgot', [AuthController::class, 'showForgot'])
+    ->name('password.request');
+
+Route::post('/password/email', [AuthController::class, 'emailResetLink'])
+    ->name('password.email');
+
+Route::get('/password/reset/{token}', [AuthController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/password/reset', [AuthController::class, 'reset'])
+    ->name('password.update');
+
+ 
+
+});
 
 // ---------------- User Routes ----------------
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', fn () => view('dashboard'))->name('dashboard');
+   
+Route::get('/change-password', [AuthController::class, 'showChangePassword'])
+        ->name('password.change');
 
+    Route::post('/change-password', [AuthController::class, 'updatePassword'])
+        ->name('password.update.user');
     // Cart
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
@@ -47,15 +77,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::put('/orders/update/{order}', [OrderController::class, 'update'])->name('orders.update');
-
 });
 
 // ---------------- Admin Routes ----------------
-Route::middleware(['auth', 'is_admin'])
+Route::middleware(['auth', \App\Http\Middleware\IsAdmin::class])
     ->prefix('admin')
-    ->name('admin.')   // ✅ this was missing
+    ->name('admin.')
     ->group(function () {
-
         // Product CRUD
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
         Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
@@ -70,7 +98,6 @@ Route::middleware(['auth', 'is_admin'])
         // Orders
         Route::get('/orders', [OrderController::class, 'adminIndex'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'adminShow'])->name('orders.show');
-        Route::put('/orders/{order}', [OrderController::class, 'adminUpdate'])->name('orders.update');  // ✅ simplified
+        Route::put('/orders/{order}', [OrderController::class, 'adminUpdate'])->name('orders.update');
         Route::delete('/orders/{order}', [OrderController::class, 'adminDestroy'])->name('orders.destroy');
     });
-
